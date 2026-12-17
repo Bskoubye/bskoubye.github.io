@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkoubyeStudios | Shoot Quote Calculator</title>
+<style>
+  :root {
+    --ink: darkslateblue;
+    --ink-soft: #6a62b3;
+    --bg: lightcyan;
+    --card: #ffffff;
+    --line: #d9d6ef;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Arial, sans-serif;
+  }
+  header {
+    background: var(--ink);
+    color: white;
+    text-align: center;
+    padding: 28px 20px 22px;
+  }
+  header h1 { margin: 0; font-size: 2rem; letter-spacing: 1px; }
+  header p { margin: 6px 0 0; opacity: .85; }
+  main {
+    max-width: 760px;
+    margin: 32px auto;
+    padding: 0 20px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 26px 28px;
+    margin-bottom: 22px;
+  }
+  h2 {
+    margin: 0 0 16px;
+    font-size: .85rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--ink-soft);
+  }
+
+  /* Shoot type boxes */
+  .types {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .type {
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    background: white;
+    padding: 18px 10px;
+    text-align: center;
+    cursor: pointer;
+    font: inherit;
+    color: var(--ink);
+    transition: border-color .15s, background .15s, transform .15s;
+  }
+  .type:hover { transform: translateY(-2px); border-color: var(--ink-soft); }
+  .type .icon { font-size: 1.8rem; display: block; margin-bottom: 6px; }
+  .type .name { font-weight: bold; font-size: 1.05rem; }
+  .type .from { display: block; font-size: .85rem; opacity: .7; margin-top: 4px; }
+  .type.selected {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: white;
+  }
+  .type.selected .from { opacity: .85; }
+
+  /* Sliders */
+  .slider { margin-bottom: 26px; }
+  .slider:last-child { margin-bottom: 4px; }
+  .slider-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 12px;
+  }
+  .slider-top label { font-weight: bold; }
+  .slider-top .value { font-size: 1.15rem; font-weight: bold; }
+  .slider-top .extra { font-size: .85rem; color: var(--ink-soft); margin-left: 8px; font-weight: normal; }
+  input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--line);
+    outline: none;
+    cursor: pointer;
+  }
+  /* Camera-shaped thumb */
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 38px;
+    height: 30px;
+    border: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 30'%3E%3Crect x='1' y='7' width='36' height='22' rx='4' fill='%23483d8b'/%3E%3Cpath d='M12 7l3-5h8l3 5z' fill='%23483d8b'/%3E%3Ccircle cx='19' cy='18' r='7' fill='white'/%3E%3Ccircle cx='19' cy='18' r='4.5' fill='%23483d8b'/%3E%3Ccircle cx='31' cy='11.5' r='1.6' fill='white'/%3E%3C/svg%3E") center / contain no-repeat;
+    cursor: grab;
+    transition: transform .1s;
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 38px;
+    height: 30px;
+    border: none;
+    border-radius: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 30'%3E%3Crect x='1' y='7' width='36' height='22' rx='4' fill='%23483d8b'/%3E%3Cpath d='M12 7l3-5h8l3 5z' fill='%23483d8b'/%3E%3Ccircle cx='19' cy='18' r='7' fill='white'/%3E%3Ccircle cx='19' cy='18' r='4.5' fill='%23483d8b'/%3E%3Ccircle cx='31' cy='11.5' r='1.6' fill='white'/%3E%3C/svg%3E") center / contain no-repeat;
+    cursor: grab;
+  }
+  input[type=range]:active::-webkit-slider-thumb { transform: scale(1.12); cursor: grabbing; }
+  .range-ends {
+    display: flex;
+    justify-content: space-between;
+    font-size: .78rem;
+    opacity: .6;
+    margin-top: 8px;
+  }
+
+  /* Quote */
+  .quote {
+    background: var(--ink);
+    color: white;
+    border: none;
+  }
+  .quote h2 { color: #c9c4f0; }
+  .lines { list-style: none; padding: 0; margin: 0 0 18px; }
+  .lines li {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,.15);
+    font-size: .95rem;
+  }
+  .lines li.muted { opacity: .6; }
+  .total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .total span:first-child { font-size: .9rem; letter-spacing: 2px; text-transform: uppercase; }
+  .total-amount { font-size: 2.6rem; font-weight: bold; }
+  .included {
+    font-size: .82rem;
+    opacity: .75;
+    margin: 14px 0 20px;
+  }
+  .book {
+    display: block;
+    text-align: center;
+    background: var(--bg);
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: bold;
+    padding: 14px;
+    border-radius: 10px;
+    transition: opacity .15s;
+  }
+  .book:hover { opacity: .85; }
+
+  footer {
+    text-align: center;
+    padding: 10px 20px 40px;
+  }
+  footer a { color: var(--ink); margin: 0 12px; }
+
+  @media (max-width: 560px) {
+    .types { grid-template-columns: 1fr; }
+    .card { padding: 22px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>SkoubyeStudios</h1>
+  <p>Build your shoot and get an instant quote</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1. Choose your shoot</h2>
+    <div class="types">
+      <button class="type selected" data-type="Outdoors" data-base="100">
+        <span class="icon">🏔️</span>
+        <span class="name">Outdoors</span>
+        <span class="from">from $100</span>
+      </button>
+      <button class="type" data-type="Cars" data-base="100">
+        <span class="icon">🚗</span>
+        <span class="name">Cars</span>
+        <span class="from">from $100</span>
+      </button>
+      <button class="type" data-type="Wedding" data-base="250">
+        <span class="icon">💍</span>
+        <span class="name">Wedding</span>
+        <span class="from">from $250</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Customize it</h2>
+
+    <div class="slider">
+      <div class="slider-top">
+        <label for="people">People</label>
+        <span class="value"><span id="peopleOut">2</span><span class="extra" id="peopleExtra"></span></span>
+      </div>
+      <input type="range" id="people" min="1" max="20" step="1" value="2">
+      <div class="range-ends"><span>1</span><span>20</span></div>
+    </div>
+
+    <div class="slider">
+      <div class="slider-top">
+        <label for="photos">Edited photos</label>
+        <span class="value"><span id="photosOut">10</span><span class="extra" id="photosExtra"></span></span>
+      </div>
+      <input type="range" id="photos" min="10" max="300" step="10" value="10">
+      <div class="range-ends"><span>10</span><span>300</span></div>
+    </div>
+
+    <div class="slider">
+      <div class="slider-top">
+        <label for="time">Shoot time</label>
+        <span class="value"><span id="timeOut">30 min</span><span class="extra" id="timeExtra"></span></span>
+      </div>
+      <input type="range" id="time" min="30" max="480" step="30" value="30">
+      <div class="range-ends"><span>30 min</span><span>8 hrs</span></div>
+    </div>
+  </section>
+
+  <section class="card quote">
+    <h2>3. Your quote</h2>
+    <ul class="lines" id="lines"></ul>
+    <div class="total">
+      <span>Estimated total</span>
+      <span class="total-amount" id="total">$100</span>
+    </div>
+    <p class="included">Every package includes 30 minutes, 1–2 people, and 10 edited photos.</p>
+    <a class="book" id="book" href="#">Request this shoot</a>
+  </section>
+</main>
+
+<footer>
+  <a href="scratch.html">Back to SkoubyeStudios</a>
+  <a href="index.html">My résumé</a>
+</footer>
+
+<script>
+  // Pricing rules
+  const EXTRA_PERSON = 20;   // each person beyond 2
+  const EXTRA_HALF_HOUR = 50; // each 30 min beyond 30
+  const EXTRA_10_PHOTOS = 20; // each 10 photos beyond 10
+
+  const typeButtons = document.querySelectorAll(".type");
+  const people = document.getElementById("people");
+  const photos = document.getElementById("photos");
+  const time = document.getElementById("time");
+
+  let shootType = "Outdoors";
+  let basePrice = 100;
+
+  function formatTime(min) {
+    const h = Math.floor(min / 60);
+    const m = min % 60;
+    if (h === 0) return m + " min";
+    return h + (h === 1 ? " hr" : " hrs") + (m ? " " + m + " min" : "");
+  }
+
+  function money(n) {
+    return "$" + n.toLocaleString();
+  }
+
+  // Paint the filled part of each slider track
+  function paintTrack(slider) {
+    const pct = (slider.value - slider.min) / (slider.max - slider.min) * 100;
+    slider.style.background =
+      `linear-gradient(to right, darkslateblue ${pct}%, #d9d6ef ${pct}%)`;
+  }
+
+  function update() {
+    const p = Number(people.value);
+    const ph = Number(photos.value);
+    const t = Number(time.value);
+
+    const extraPeople = Math.max(0, p - 2);
+    const extraPhotoSets = (ph - 10) / 10;
+    const extraHalfHours = (t - 30) / 30;
+
+    const peopleCost = extraPeople * EXTRA_PERSON;
+    const photoCost = extraPhotoSets * EXTRA_10_PHOTOS;
+    const timeCost = extraHalfHours * EXTRA_HALF_HOUR;
+    const total = basePrice + peopleCost + photoCost + timeCost;
+
+    document.getElementById("peopleOut").textContent = p + (p === 1 ? " person" : " people");
+    document.getElementById("photosOut").textContent = ph;
+    document.getElementById("timeOut").textContent = formatTime(t);
+    document.getElementById("peopleExtra").textContent = peopleCost ? "+" + money(peopleCost) : "";
+    document.getElementById("photosExtra").textContent = photoCost ? "+" + money(photoCost) : "";
+    document.getElementById("timeExtra").textContent = timeCost ? "+" + money(timeCost) : "";
+
+    const rows = [
+      [shootType + " base package", basePrice, false],
+      [extraPeople + " extra " + (extraPeople === 1 ? "person" : "people"), peopleCost, !peopleCost],
+      [extraPhotoSets * 10 + " extra photos", photoCost, !photoCost],
+      [formatTime(t - 30) + " extra time", timeCost, !timeCost]
+    ];
+    document.getElementById("lines").innerHTML = rows.map(([label, cost, muted]) =>
+      `<li class="${muted ? "muted" : ""}"><span>${label}</span><span>${money(cost)}</span></li>`
+    ).join("");
+    document.getElementById("total").textContent = money(total);
+
+    // Pre-filled email request
+    const subject = `Shoot request: ${shootType}`;
+    const body =
+      `Hi Brian,\n\nI'd like to book a ${shootType.toLowerCase()} shoot.\n\n` +
+      `People: ${p}\nEdited photos: ${ph}\nShoot time: ${formatTime(t)}\n` +
+      `Estimated quote: ${money(total)}\n\nThanks!`;
+    document.getElementById("book").href =
+      "mailto:Brian.Skoubye@gmail.com?subject=" + encodeURIComponent(subject) +
+      "&body=" + encodeURIComponent(body);
+
+    [people, photos, time].forEach(paintTrack);
+  }
+
+  typeButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      typeButtons.forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      shootType = btn.dataset.type;
+      basePrice = Number(btn.dataset.base);
+      update();
+    });
+  });
+
+  [people, photos, time].forEach(s => s.addEventListener("input", update));
+  update();
+</script>
+</body>
+</html>
